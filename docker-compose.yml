@@ -1,0 +1,150 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: watchweft-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-watchweft}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-watchweft_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-watchweft}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - watchweft_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-watchweft} -d $${POSTGRES_DB:-watchweft}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - app-internal
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_CLERK_SIGN_IN_URL: ${NEXT_PUBLIC_CLERK_SIGN_IN_URL:-/sign-in}
+        NEXT_PUBLIC_CLERK_SIGN_UP_URL: ${NEXT_PUBLIC_CLERK_SIGN_UP_URL:-/sign-up}
+    container_name: watchweft-web
+    profiles: ["app"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      APP_BASE_URL: ${APP_BASE_URL:-http://127.0.0.1:3000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-watchweft}:${POSTGRES_PASSWORD:-watchweft_dev_password}@postgres:5432/${POSTGRES_DB:-watchweft}
+      ENCRYPTION_MASTER_KEY: ${ENCRYPTION_MASTER_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      WORKER_SIGNING_SECRET: ${WORKER_SIGNING_SECRET:-}
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      CLERK_WEBHOOK_SIGNING_SECRET: ${CLERK_WEBHOOK_SIGNING_SECRET:-}
+      BROWSER_WORKER_URL: ${BROWSER_WORKER_URL:-}
+      CAPTURE_EGRESS_PROXY_URL: ${CAPTURE_EGRESS_PROXY_URL:-}
+      ARTIFACTS_DIR: /data/artifacts
+    volumes:
+      - watchweft_artifacts:/data/artifacts
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "fetch(''http://127.0.0.1:3000/api/health/ready'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - app-internal
+      - egress-public
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    container_name: watchweft-worker
+    profiles: ["app"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-watchweft}:${POSTGRES_PASSWORD:-watchweft_dev_password}@postgres:5432/${POSTGRES_DB:-watchweft}
+      ENCRYPTION_MASTER_KEY: ${ENCRYPTION_MASTER_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      WORKER_SIGNING_SECRET: ${WORKER_SIGNING_SECRET:-}
+      WORKER_HEALTH_HOST: 0.0.0.0
+      WORKER_HEALTH_PORT: 4010
+      BROWSER_WORKER_URL: ${BROWSER_WORKER_URL:-}
+      CAPTURE_EGRESS_PROXY_URL: ${CAPTURE_EGRESS_PROXY_URL:-}
+      SNAPSHOT_RETENTION_DAYS: ${SNAPSHOT_RETENTION_DAYS:-90}
+      ARTIFACTS_DIR: /data/artifacts
+    volumes:
+      - watchweft_artifacts:/data/artifacts
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "fetch(''http://127.0.0.1:4010/health/ready'').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"',
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - app-internal
+      - egress-public
+
+  egress-proxy:
+    build:
+      context: .
+      dockerfile: browser-worker/egress-proxy.Dockerfile
+    container_name: watchweft-egress-proxy
+    profiles: ["browser"]
+    restart: unless-stopped
+    environment:
+      EGRESS_PROXY_HOST: 0.0.0.0
+      EGRESS_PROXY_PORT: 3128
+    networks:
+      - browser-isolated
+      - egress-public
+
+  browser-worker:
+    build:
+      context: .
+      dockerfile: browser-worker/Dockerfile
+    container_name: watchweft-browser-worker
+    profiles: ["browser"]
+    restart: unless-stopped
+    depends_on:
+      - egress-proxy
+    security_opt:
+      - seccomp:./browser-worker/seccomp/chromium-seccomp.json
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      BROWSER_WORKER_HOST: 0.0.0.0
+      BROWSER_WORKER_PORT: 4020
+      CAPTURE_EGRESS_PROXY_URL: http://egress-proxy:3128
+      WORKER_SIGNING_SECRET: ${WORKER_SIGNING_SECRET:?WORKER_SIGNING_SECRET is required}
+      MAX_CAPTURE_DURATION_MS: ${MAX_CAPTURE_DURATION_MS:-15000}
+    networks:
+      - browser-isolated
+
+volumes:
+  watchweft_pgdata:
+  watchweft_artifacts:
+
+networks:
+  app-internal:
+    driver: bridge
+  browser-isolated:
+    driver: bridge
+    internal: true
+  egress-public:
+    driver: bridge

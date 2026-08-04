@@ -1,0 +1,17 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "browser-worker"
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - "@types/react@19.3.3"
+  - "@vitest/mocker@5.1.2"
+  - "@vitest/spy@5.1.2"
+  - lucide-react@1.81.0
+  - vitest@5.1.2
+  - "@clerk/backend@3.33.1"
+  - "@clerk/nextjs@7.10.10"
+  - "@clerk/react@6.19.7"
+  - "@clerk/shared@4.50.0"
+  - pg-boss@12.40.0

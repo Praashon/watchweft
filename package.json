@@ -1,0 +1,40 @@
+{
+  "name": "watchweft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open-source, self-hostable monitoring platform for supported public web pages, app listings, and GitHub resources.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm dev:web",
+    "dev:web": "pnpm --filter @watchweft/web^... build && pnpm --filter @watchweft/web dev",
+    "dev:worker": "pnpm --filter @watchweft/worker^... build && pnpm --filter @watchweft/worker dev",
+    "build": "pnpm -r build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test && vitest run",
+    "db:generate": "pnpm --filter @watchweft/db db:generate",
+    "db:migrate": "pnpm --filter @watchweft/db db:migrate",
+    "seed:demo": "pnpm --filter @watchweft/db seed:demo",
+    "verify:env": "tsx scripts/verify-env.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "^24.10.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}

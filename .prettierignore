@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+**/.next
+**/dist
+**/coverage
+**/drizzle
+next-env.d.ts
+WATCHWEFT_BLUEPRINT.md
+AGENTS.md
+LICENSE
