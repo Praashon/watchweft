@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: Apache-2.0
+import sanitizeHtml from "sanitize-html";
+
+const ALLOWED_TAGS = [
+  "a",
+  "abbr",
+  "article",
+  "aside",
+  "b",
+  "blockquote",
+  "br",
+  "caption",
+  "code",
+  "dd",
+  "del",
+  "details",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "figcaption",
+  "figure",
+  "footer",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "i",
+  "ins",
+  "kbd",
+  "li",
+  "main",
+  "mark",
+  "nav",
+  "ol",
+  "p",
+  "pre",
+  "q",
+  "s",
+  "section",
+  "small",
+  "span",
+  "strong",
+  "sub",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "tr",
+  "u",
+  "ul",
+];
+
+const SHARED_SAFE_ATTRIBUTES = [
+  "id",
+  "class",
+  "role",
+  "aria-label",
+  "aria-labelledby",
+  "itemprop",
+  "itemscope",
+  "itemtype",
+  "data-testid",
+  "data-qa",
+  "data-test",
+  "lang",
+  "dir",
+];
+
+/**
+ * Strips scripts, active embeds, forms, meta tags, styles, SVG/MathML, images,
+ * inline event handlers, and unsafe URL schemes for isolated preview rendering.
+ */
+export function sanitizePreviewHtml(rawHtml: string): string {
+  return sanitizeHtml(rawHtml, {
+    allowedTags: ALLOWED_TAGS,
+    allowedAttributes: {
+      "*": SHARED_SAFE_ATTRIBUTES,
+      a: ["href", "title", "rel"],
+      time: ["datetime"],
+      td: ["colspan", "rowspan"],
+      th: ["colspan", "rowspan", "scope"],
+    },
+    allowedSchemes: ["http", "https"],
+    allowedSchemesByTag: {
+      a: ["http", "https"],
+    },
+    allowProtocolRelative: false,
+    disallowedTagsMode: "discard",
+    nonTextTags: ["script", "style", "textarea", "option", "noscript", "template"],
+    transformTags: {
+      a: (tagName, attribs) => ({
+        tagName,
+        attribs: {
+          ...attribs,
+          rel: "noopener noreferrer nofollow",
+        },
+      }),
+    },
+  });
+}

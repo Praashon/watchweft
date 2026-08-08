@@ -1,0 +1,58 @@
+# WatchWeft Milestone Checklist
+
+- [x] **Milestone 0: Repository and engineering baseline**
+  - [x] `pnpm` monorepo, Apache License 2.0 (`LICENSE` + SPDX headers), strict TypeScript, ESLint, Prettier
+  - [x] Next.js web app skeleton (`@watchweft/web`) with modular light/dark red-accent design tokens and health endpoints
+  - [x] Persistent worker skeleton (`@watchweft/worker`) with structured secret-redacting logging and HTTP health server
+  - [x] PostgreSQL Docker Compose service (`docker-compose.yml`) and `@watchweft/db` baseline migration setup
+  - [x] CI workflow (`ci.yml`), CodeQL (`codeql.yml`), Dependabot, `.env.example`, and documentation skeletons
+  - [x] Live Docker PostgreSQL startup, `pnpm db:migrate` (idempotent), and live `/api/health/ready` + `/health/ready` verification
+- [x] **Milestone 1: Identity, database and ownership**
+  - [x] Root `.env` loader (`loadRootEnv`) and `pnpm dev` workspace shortcut
+  - [x] PostgreSQL schema and Drizzle migration `0001_milestone1_identity_monitors.sql` (`app_users`, `monitors`, `webhook_inbox`, `audit_log`)
+  - [x] SQL-enforced owner-scoped repositories, quota checks, idempotent webhook inbox, and transactional account deletion
+  - [x] Clerk integration behind a replaceable auth boundary (`apps/web/src/lib/auth`) and `proxy.ts`
+  - [x] Svix-verified Clerk webhook (`POST /api/webhooks/clerk`) and validated `/api/monitors` + `/api/account` routes
+  - [x] Authenticated `/dashboard`, `/settings`, `/sign-in`, and `/sign-up` UI pages
+  - [x] Unit and live PostgreSQL integration tests (clean migration, IDOR isolation, quotas, webhook idempotency, account deletion)
+- [x] **Milestone 2: Security core and static website adapter**
+  - [x] `@watchweft/core` pure normalization (`NFC`, zero-width stripping, whitespace collapse), canonical JSON, and SHA-256 hashing
+  - [x] `@watchweft/security` SSRF-safe transport (`undici` + `ipaddr.js`, IPv4/IPv6/mapped-IPv6 blocks, DNS pinning, manual redirects, size/MIME/timeout limits) and allowlist HTML sanitizer
+  - [x] `@watchweft/adapters` `WEB_STATIC` adapter with explicit selector/403/429/CAPTCHA failure handling
+  - [x] `monitor_runs` and immutable `snapshots` schema (`0002_milestone2_runs_snapshots.sql`) + owner-scoped capture persistence
+  - [x] Manual check (`POST /api/monitors/[id]/check`), history (`GET /api/monitors/[id]/history`), and Dashboard history panel
+  - [x] Adversarial SSRF/sanitizer tests, static adapter fixture tests, route boundary tests, and Milestone 2 PostgreSQL integration tests
+- [x] **Milestone 3: Rules, diffs and monitor history**
+  - [x] `@watchweft/core` fixed-scale decimal math, currency mismatch/ambiguity rejection, semver and integer version comparison, and bounded line-level text diff engine
+  - [x] Pure transition rule engine supporting 8 rule types (`ANY_TEXT_CHANGE`, `KEYWORD_APPEARS`, `KEYWORD_DISAPPEARS`, `NUMBER_BELOW`, `NUMBER_ABOVE`, `PRICE_DROP_AMOUNT`, `PRICE_DROP_PERCENT`, `VERSION_INCREASE`) with baseline initialization, re-arm thresholds, cooldown suppression, and transition-key deduplication
+  - [x] Drizzle schema and migration `0003_milestone3_rules_diffs.sql` (`monitor_rules`, `diff_events`, `rule_events`) plus owner-scoped rule CRUD and transactional capture/diff/rule persistence
+  - [x] Thin rule API routes (`/api/monitors/[id]/rules` and `/api/monitors/[id]/rules/[ruleId]`) and `/dashboard/monitors/[id]` detail timeline with rule builder, line diff view, explicit local and UTC observation timestamps, and runs/snapshots tabs
+  - [x] Unit, API route boundary, and Milestone 3 PostgreSQL integration tests (clean migration, baseline non-alert, threshold crossing, disarmed/re-arm transitions, and tenant IDOR checks)
+- [x] **Milestone 4: Queue, scheduler and operational reliability**
+  - [x] PostgreSQL schema and migration `0004_milestone4_leases_scheduler.sql` (`host_policies`, `host_leases`, `monitors.last_source_revision`, due-monitor partial index)
+  - [x] Scheduler repository (`claimDueMonitors` with `FOR UPDATE SKIP LOCKED`, `acquireHostLease` / `releaseHostLease`, `computeRetryBackoffSeconds` honoring `Retry-After`, safe diff-preserving `cleanupExpiredHistory`, and `getOperationalStats`)
+  - [x] Persistent `pg-boss` worker runtime (`apps/worker`) with due-monitor scheduler loop, throttled lease deferral, exponential backoff, graceful shutdown, and database + queue readiness probe
+  - [x] Per-monitor manual check rate limiting (`429` with `Retry-After`) and Milestone 4 concurrent worker, host throttling, idempotent retry, and `pg-boss` integration tests
+- [x] **Milestone 5: Visual selector and isolated Playwright capture**
+  - [x] Resilient selector identity (`@watchweft/core` priority attributes, utility/hash class filtering, fallback scoring, and explicit `SELECTOR_NOT_FOUND` / `SELECTOR_AMBIGUOUS` states instead of silent fallback guessing)
+  - [x] CSP-locked isolated preview builder (`buildIsolatedPreviewDocument`) + browser-safe `postMessage` validation (`@watchweft/security/preview-client`: strict `event.source`, byte cap, Zod schema, constant-time random nonce)
+  - [x] `POST /api/previews` (per-user rate limit, `Cache-Control: no-store`) and sandboxed `VisualSelectorPicker` (`sandbox="allow-scripts"`, no `allow-same-origin`) plus monitor selector persistence and review recovery
+  - [x] Standalone `browser-worker` + `egress-proxy` container setup (`seccomp/chromium-seccomp.json`, `browser-isolated` Docker network), fail-closed `WebPlaywrightAdapter`, and HMAC-verified `POST /api/internal/worker/results`
+  - [x] Adversarial `egress-proxy` SSRF tests, preview XSS/CSP/nonce tests, selector resilience tests, and web route verification
+- [x] **Milestone 6: Notifications**
+  - [x] AES-256-GCM credential encryption (`parseEncryptionKeyring`, fresh 96-bit IVs, AAD binding, multi-version key rotation, masked previews only) and SSRF-safe `safePostJson` transport (`@watchweft/security`)
+  - [x] Drizzle schema and migration `0005_milestone6_notifications.sql` (`notification_channels`, `notification_outbox` with nullable `sent_at` and unique `dedupe_key`, `notification_deliveries`, `monitor_rules.channel_ids`)
+  - [x] Transactional outbox creation on `FIRED` rule transitions (`captures.ts`), `FOR UPDATE SKIP LOCKED` worker claim/delivery tracking (`notifications.ts`), and full account-deletion channel revocation (`users.ts`)
+  - [x] `@watchweft/notifications` provider adapters (`IN_APP`, `DISCORD`, `TELEGRAM`, HMAC-signed `WEBHOOK`, `EMAIL` via SMTP/Resend, `WEB_PUSH` via VAPID) and worker outbox sweeper
+  - [x] Channel management and alert inbox routes (`/api/channels`, `/api/channels/[id]/test`, `/api/notifications`), `/alerts` UI, secret/SSRF unit tests, and Milestone 6 PostgreSQL integration tests
+- [x] **Milestone 7: GitHub and app-store adapters**
+  - [x] 4 new rule types (`STOCK_AVAILABLE`, `GITHUB_NEW_RELEASE`, `GITHUB_REPOSITORY_CREATED`, `GITHUB_PROFILE_FIELD_CHANGED`) and Drizzle migration `0006_milestone7_github_appstore_rules.sql`
+  - [x] SSRF-safe `GithubProfileAdapter` (with ETag `304`, rate-limit backoff, and explicit public events limit warnings) and `GithubRepositoryAdapter`
+  - [x] `AppleAppStoreAdapter` (iTunes Lookup API), `FDroidAdapter` (`suggestedVersionCode`), and `GooglePlayExperimentalAdapter` (LD+JSON extraction, explicit `EXPERIMENTAL_ADAPTER` warnings, zero field fabrication)
+  - [x] Unified `createAdapterRegistry`, `SourceType` API target parsers, `X-Hub-Signature-256` GitHub webhook route (`/api/webhooks/github`), and adapter/webhook tests
+- [x] **Milestone 8: Visual history, documentation and release hardening**
+  - [x] `@watchweft/core` PNG pixelmatch engine (`comparePngBuffers` with region masking and dimension normalization) and Drizzle migration `0007_milestone8_visual_history.sql`
+  - [x] Path-traversal-safe local PNG artifact store (`savePngArtifact`, `readPngArtifact`, PNG magic-byte verification) and owner-scoped `/api/monitors/[id]/artifacts/[assetKey]` route
+  - [x] Public `/demo` walkthrough using built-in Sample Data fixtures, idempotent `pnpm seed:demo`, user timezone updates (`PATCH /api/account`), secret-excluding JSON export (`/api/account/export`), and `/status` operational panel
+  - [x] Plain-English non-technical UI overhaul across Overview, Monitors, 3-step Create Monitor wizard, Monitor Details, Alerts inbox, Settings, and System Status
+  - [x] Multi-stage Dockerfiles (`apps/web/Dockerfile`, `apps/worker/Dockerfile`), updated `docker-compose.yml`, `.github/workflows/browser-tests.yml`, full docs (`README.md`, `SECURITY.md`, `SOURCE_SUPPORT.md`, `OPERATIONS.md`, `THREAT_MODEL.md`, `ADR 0002`), and vertical-slice E2E + unit suites

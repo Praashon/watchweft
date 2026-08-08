@@ -1,0 +1,62 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1764142800000,
+      "tag": "0000_baseline",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795680231473,
+      "tag": "0001_milestone1_identity_monitors",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795681629088,
+      "tag": "0002_milestone2_runs_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795682684122,
+      "tag": "0003_milestone3_rules_diffs",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795684739676,
+      "tag": "0004_milestone4_leases_scheduler",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795686178843,
+      "tag": "0005_milestone6_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795687067787,
+      "tag": "0006_milestone7_github_appstore_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795687904286,
+      "tag": "0007_milestone8_visual_history",
+      "breakpoints": true
+    }
+  ]
+}

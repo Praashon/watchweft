@@ -1,0 +1,32 @@
+{
+  "name": "@watchweft/notifications",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@watchweft/db": "workspace:*",
+    "@watchweft/security": "workspace:*",
+    "nodemailer": "10.6.1",
+    "web-push": "4.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/nodemailer": "8.0.2",
+    "@types/web-push": "3.6.4",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

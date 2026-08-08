@@ -1,0 +1,123 @@
+/* WatchWeft Modular Design Tokens
+ * Light theme is the default. Paired dark theme uses calibrated neutral surfaces and WCAG AA contrast.
+ * Zero gradients, zero neon saturation, strict separation between brand red accent and status indicators.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-recessed: #f4f4f5;
+  --bg-hover: #efeff1;
+  --bg-active: #e4e4e7;
+
+  /* Borders */
+  --border-subtle: #e4e4e7;
+  --border-default: #d4d4d8;
+  --border-strong: #a1a1aa;
+
+  /* Typography */
+  --text-primary: #111315;
+  --text-secondary: #4b5260;
+  --text-muted: #646b78;
+  --text-inverse: #ffffff;
+
+  /* Brand Red Accent */
+  --accent-primary: #c81e1e;
+  --accent-hover: #a61818;
+  --accent-active: #8a1313;
+  --accent-subtle: #fef2f2;
+  --accent-border: #f5c2c2;
+  --accent-text-on: #ffffff;
+
+  /* Semantic Status Tokens */
+  --status-ok-bg: #f0fdf4;
+  --status-ok-border: #bbf7d0;
+  --status-ok-text: #166534;
+
+  --status-warn-bg: #fffbeb;
+  --status-warn-border: #fde68a;
+  --status-warn-text: #92400e;
+
+  --status-error-bg: #fef2f2;
+  --status-error-border: #fecaca;
+  --status-error-text: #991b1b;
+
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-border: #cbd5e1;
+  --status-neutral-text: #334155;
+
+  /* Diff Tokens */
+  --diff-added-bg: #dcfce7;
+  --diff-added-text: #14532d;
+  --diff-removed-bg: #fee2e2;
+  --diff-removed-text: #7f1d1d;
+
+  /* Radii & Focus */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --focus-ring: #c81e1e;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: #0d0f12;
+  --bg-surface: #14171c;
+  --bg-recessed: #1a1e25;
+  --bg-hover: #222730;
+  --bg-active: #2a303b;
+
+  /* Borders */
+  --border-subtle: #232830;
+  --border-default: #2e3540;
+  --border-strong: #475060;
+
+  /* Typography */
+  --text-primary: #f4f5f7;
+  --text-secondary: #a1a8b3;
+  --text-muted: #848d9b;
+  --text-inverse: #0d0f12;
+
+  /* Brand Red Accent */
+  --accent-primary: #e53935;
+  --accent-hover: #f05252;
+  --accent-active: #c62828;
+  --accent-subtle: rgba(229, 57, 53, 0.14);
+  --accent-border: rgba(229, 57, 53, 0.35);
+  --accent-text-on: #ffffff;
+
+  /* Semantic Status Tokens */
+  --status-ok-bg: rgba(34, 197, 94, 0.12);
+  --status-ok-border: rgba(34, 197, 94, 0.3);
+  --status-ok-text: #86efac;
+
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-warn-border: rgba(245, 158, 11, 0.3);
+  --status-warn-text: #fcd34d;
+
+  --status-error-bg: rgba(239, 68, 68, 0.14);
+  --status-error-border: rgba(239, 68, 68, 0.34);
+  --status-error-text: #fca5a5;
+
+  --status-neutral-bg: #1e242d;
+  --status-neutral-border: #333c4a;
+  --status-neutral-text: #cbd5e1;
+
+  /* Diff Tokens */
+  --diff-added-bg: rgba(34, 197, 94, 0.16);
+  --diff-added-text: #bbf7d0;
+  --diff-removed-bg: rgba(239, 68, 68, 0.16);
+  --diff-removed-text: #fecaca;
+
+  /* Radii & Focus */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --focus-ring: #f05252;
+}

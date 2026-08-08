@@ -1,0 +1,24 @@
+{
+  "name": "@watchweft/browser-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "node dist/server.js",
+    "start:egress": "node dist/egress-proxy.js",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@watchweft/security": "workspace:*",
+    "playwright-core": "1.65.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

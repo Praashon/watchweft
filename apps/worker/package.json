@@ -1,0 +1,29 @@
+{
+  "name": "@watchweft/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@watchweft/adapters": "workspace:*",
+    "@watchweft/core": "workspace:*",
+    "@watchweft/db": "workspace:*",
+    "@watchweft/notifications": "workspace:*",
+    "@watchweft/security": "workspace:*",
+    "pg-boss": "12.40.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

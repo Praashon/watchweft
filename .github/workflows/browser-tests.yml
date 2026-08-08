@@ -1,0 +1,51 @@
+name: Browser and Controlled Adapter Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controlled-fixture-tests:
+    name: Controlled Fixture Adapter and Isolation Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace prerequisites
+        run: >-
+          pnpm --filter @watchweft/core build &&
+          pnpm --filter @watchweft/security build &&
+          pnpm --filter @watchweft/adapters build
+
+      - name: Run browser-worker isolation suite
+        run: pnpm --filter @watchweft/browser-worker test
+
+      - name: Run controlled fixture adapter and security suite
+        run: >-
+          pnpm --filter @watchweft/security test &&
+          pnpm --filter @watchweft/adapters test

@@ -1,0 +1,32 @@
+{
+  "name": "@watchweft/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "diff": "9.0.0",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
+    "semver": "7.8.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/pngjs": "6.0.5",
+    "@types/semver": "7.8.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
