@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@watchweft/security": "workspace:*",
-    "playwright-core": "1.65.1",
+    "playwright-core": "1.65.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
